@@ -1,0 +1,31 @@
+# Включение перезаписи URL
+RewriteEngine On
+RewriteBase /
+
+# Запрет доступа к системным папкам
+RewriteRule ^(config|models|controllers|views)/ - [F,L]
+
+# Разрешение доступа к статическим файлам
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteCond %{REQUEST_FILENAME} !\.(php|phtml|php3|php4|php5|inc|tpl)$ [NC]
+RewriteRule . - [L]
+
+# Перенаправление на index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+
+# Безопасность
+Options -Indexes
+ServerSignature Off
+
+# Кэширование статических файлов
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
