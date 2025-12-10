@@ -23,39 +23,39 @@ class SupplierController {
         require 'views/suppliers/index.php';
     }
     
-    public function create() {
-        $errors = [];
+public function create() {
+    $errors = [];
+    
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $data = [
+            ':name' => trim($_POST['name'] ?? ''),
+            ':contact_person' => trim($_POST['contact_person'] ?? ''),
+            ':phone' => trim($_POST['phone'] ?? ''),
+            ':email' => trim($_POST['email'] ?? ''),
+            ':address' => trim($_POST['address'] ?? '') 
+        ];
         
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                ':name' => trim($_POST['name'] ?? ''),
-                ':contact_person' => trim($_POST['contact_person'] ?? ''),
-                ':phone' => trim($_POST['phone'] ?? ''),
-                ':email' => trim($_POST['email'] ?? '')
-            ];
-            
-            // Валидация
-            if (empty($data[':name'])) {
-                $errors[] = 'Название компании обязательно';
-            }
-            
-            if (!empty($data[':email']) && !filter_var($data[':email'], FILTER_VALIDATE_EMAIL)) {
-                $errors[] = 'Некорректный email адрес';
-            }
-            
-            if (empty($errors)) {
-                if ($this->supplierModel->create($data)) {
-                    header('Location: /index.php?controller=supplier&action=index&success=1');
-                    exit();
-                } else {
-                    $errors[] = 'Ошибка при создании поставщика';
-                }
-            }
+        // Валидация
+        if (empty($data[':name'])) {
+            $errors[] = 'Название компании обязательно';
         }
         
-        require 'views/suppliers/create.php';
+        if (!empty($data[':email']) && !filter_var($data[':email'], FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Некорректный email адрес';
+        }
+        
+        if (empty($errors)) {
+            if ($this->supplierModel->create($data)) {
+                header('Location: /index.php?controller=supplier&action=index&success=1');
+                exit();
+            } else {
+                $errors[] = 'Ошибка при создании поставщика';
+            }
+        }
     }
     
+    require 'views/suppliers/create.php';
+}    
     public function edit($id) {
         $errors = [];
         

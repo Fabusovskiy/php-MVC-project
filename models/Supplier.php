@@ -8,19 +8,23 @@ class Supplier {
         $this->db = Database::getInstance();
     }
     
-    public function create($data) {
-        try {
-            $sql = "INSERT INTO suppliers (name, contact_person, phone, email, address) 
-                    VALUES (:name, :contact_person, :phone, :email, :address)";
-            $stmt = $this->db->prepare($sql);
-            return $stmt->execute($data);
-        } catch (PDOException $e) {
-            // Записываем ошибку в лог
-            error_log("Ошибка создания поставщика: " . $e->getMessage());
-            return false;
+public function create($data) {
+    try {
+        // Проверяем, есть ли address в данных
+        if (!isset($data[':address'])) {
+            $data[':address'] = null;
         }
+        
+        $sql = "INSERT INTO suppliers (name, contact_person, phone, email, address) 
+                VALUES (:name, :contact_person, :phone, :email, :address)";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute($data);
+    } catch (PDOException $e) {
+        // Записываем ошибку в лог
+        error_log("Ошибка создания поставщика: " . $e->getMessage());
+        return false;
     }
-    
+}    
     public function getAll() {
         try {
             $sql = "SELECT s.*, COUNT(p.id) as product_count 
@@ -52,16 +56,18 @@ public function update($id, $data) {
     try {
         $data[':id'] = $id;
         
-        // Удаляем address если он есть в данных
-        if (isset($data[':address'])) {
-            unset($data[':address']);
-        }
+        // УБИРАЕМ удаление address - НЕ НУЖНО
+        // if (isset($data[':address'])) {
+        //     unset($data[':address']);
+        // }
         
+        // Добавляем address в SQL-запрос
         $sql = "UPDATE suppliers SET 
                 name = :name, 
                 contact_person = :contact_person, 
                 phone = :phone, 
-                email = :email 
+                email = :email,
+                address = :address 
                 WHERE id = :id";
         
         $stmt = $this->db->prepare($sql);
@@ -70,8 +76,7 @@ public function update($id, $data) {
         error_log("Ошибка обновления поставщика ID {$id}: " . $e->getMessage());
         return false;
     }
-}
-    
+}    
     public function delete($id) {
         try {
             // Проверяем, есть ли связанные товары
